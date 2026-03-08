@@ -1,0 +1,21 @@
+# Ignore storage, tmp, db, and all media files
+/app/data/storage/
+/app/data/tmp/
+*.db
+*.mp4
+*.mp3
+*.mkv
+*.avi
+*.mov
+*.flv
+*.webm
+*.wav
+*.aac
+*.ogg
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.srt
+*.vtt

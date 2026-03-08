@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Downloader - YouTube, TikTok, Instagram & More</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="page">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-icon">&#9655;</div>
+      <h1>Video Downloader</h1>
+      <p class="lead">YouTube, TikTok, Instagram, Facebook, Twitter/X &mdash; paste link, pilih format, download.</p>
+    </section>
+
+    <!-- Primary: Download from URL -->
+    <section class="card card-primary">
+      <h2>Download from URL</h2>
+      <form id="download-url-form" class="form-row">
+        <input name="url" type="url" class="input-main" placeholder="Paste link YouTube, TikTok, Instagram..." required>
+        <select name="output" class="select-output">
+          <option value="video">MP4</option>
+          <option value="mp3">MP3</option>
+        </select>
+        <button type="submit" class="btn-primary">Download</button>
+      </form>
+    </section>
+
+    <!-- Transcribe: Generate SRT subtitles -->
+    <section class="card card-transcribe">
+      <h2>&#127908; Generate Subtitles (SRT)</h2>
+      <p class="card-desc">Buat subtitle SRT dari video yang sudah didownload, atau langsung dari URL.</p>
+      <div class="transcribe-tabs">
+        <button type="button" class="tab-btn active" data-tab="transcribe-job">From Downloaded Job</button>
+        <button type="button" class="tab-btn" data-tab="transcribe-url">From URL</button>
+      </div>
+      <div id="transcribe-job" class="tab-panel active">
+        <form id="transcribe-job-form" class="stack">
+          <input name="job_id" type="text" placeholder="Paste Job ID dari download yang sudah selesai" required>
+          <div class="form-row-sm">
+            <select name="language" class="select-sm">
+              <option value="">Auto Detect</option>
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+              <option value="ar">Arabic</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+            </select>
+            <button type="submit" class="btn-primary">Generate SRT</button>
+          </div>
+        </form>
+      </div>
+      <div id="transcribe-url" class="tab-panel">
+        <form id="transcribe-url-form" class="stack">
+          <input name="url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+          <div class="form-row-sm">
+            <select name="language" class="select-sm">
+              <option value="">Auto Detect</option>
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+              <option value="ar">Arabic</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+            </select>
+            <button type="submit" class="btn-primary">Download &amp; Generate SRT</button>
+          </div>
+        </form>
+      </div>
+      <!-- Transcribe result -->
+      <div id="transcribe-result" class="transcribe-result hidden">
+        <div class="transcribe-meta">
+          <span id="transcribe-lang" class="meta-chip"></span>
+          <span id="transcribe-duration" class="meta-chip"></span>
+        </div>
+        <div class="transcribe-links">
+          <a id="transcribe-srt" class="btn-secondary btn-sm" href="#" target="_blank" rel="noreferrer">&#128196; SRT</a>
+          <a id="transcribe-vtt" class="btn-secondary btn-sm" href="#" target="_blank" rel="noreferrer">&#128196; VTT</a>
+          <a id="transcribe-txt" class="btn-secondary btn-sm" href="#" target="_blank" rel="noreferrer">&#128196; TXT</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress bar area -->
+    <section id="progress-section" class="card card-progress hidden">
+      <div class="progress-info">
+        <span id="progress-title" class="progress-title">Downloading...</span>
+        <span id="progress-status" class="progress-badge">queued</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-detail">
+        <span id="progress-percent">0%</span>
+        <span id="progress-job-id" class="progress-job-id"></span>
+      </div>
+    </section>
+
+    <!-- Preview -->
+    <section id="preview-section" class="card hidden">
+      <div class="section-header">
+        <h2>Preview</h2>
+        <span id="preview-kind" class="badge">No file</span>
+      </div>
+      <div id="preview-stage" class="preview-stage">
+        <video id="preview-video" class="preview-media hidden" controls playsinline></video>
+        <audio id="preview-audio" class="preview-media hidden" controls></audio>
+      </div>
+      <div id="preview-actions" class="preview-actions hidden">
+        <a id="preview-download-link" class="btn-primary" href="#" target="_blank" rel="noreferrer">Download File</a>
+        <div id="preview-meta" class="meta-row"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Recent Downloads</h2>
+        <button id="clear-history-button" type="button" class="btn-ghost">Clear All</button>
+      </div>
+      <div id="history-empty" class="empty-state">
+        <div class="empty-icon">&#128203;</div>
+        <p>Belum ada riwayat download.</p>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- Advanced tools (collapsed) -->
+    <details class="card">
+      <summary class="details-toggle">Advanced Tools</summary>
+      <div class="advanced-grid">
+        <div class="adv-card">
+          <h3>Analyze URL</h3>
+          <form id="analyze-url-form" class="stack">
+            <input name="url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+            <button type="submit" class="btn-secondary">Analyze</button>
+          </form>
+        </div>
+        <div class="adv-card">
+          <h3>Analyze Upload</h3>
+          <form id="analyze-upload-form" class="stack">
+            <input name="file" type="file" accept="audio/*,video/*" required>
+            <button type="submit" class="btn-secondary">Analyze File</button>
+          </form>
+        </div>
+        <div class="adv-card">
+          <h3>Transcode Upload</h3>
+          <form id="download-upload-form" class="stack">
+            <input name="file" type="file" accept="audio/*,video/*" required>
+            <select name="output">
+              <option value="video">MP4</option>
+              <option value="mp3">MP3</option>
+            </select>
+            <button type="submit" class="btn-secondary">Transcode</button>
+          </form>
+        </div>
+        <div class="adv-card">
+          <h3>Job Lookup</h3>
+          <form id="job-lookup-form" class="stack">
+            <input id="job-id-input" name="job_id" type="text" placeholder="Paste job ID" required>
+            <button type="submit" class="btn-secondary">Check Status</button>
+          </form>
+        </div>
+      </div>
+    </details>
+
+    <!-- JSON Output (collapsed) -->
+    <details class="card">
+      <summary class="details-toggle">
+        API Response
+        <span id="status-pill" class="badge badge-sm">idle</span>
+      </summary>
+      <pre id="output">Ready.</pre>
+    </details>
+
+  </main>
+
+  <!-- Hidden helpers -->
+  <a id="last-file-link" class="hidden" href="#" target="_blank" rel="noreferrer"></a>
+  <button id="last-job-button" class="hidden" type="button"></button>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
